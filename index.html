@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Skies save editor</title>
+<meta name="description" content="Edit Skies of Arcadia (Dreamcast) and Skies of Arcadia Legends (GameCube) saves in your browser.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<input class="file" id="file" type="file" aria-label="Open a save file">
+<header class="hero">
+  <div class="pitch">
+    <h1>Skies save editor</h1>
+    <p>Change gold, levels, equipment and items in Skies of Arcadia for Dreamcast and Skies of Arcadia Legends for GameCube.</p>
+    <label class="button" for="file">Open a save</label>
+    <p id="problem" role="alert"></p>
+  </div>
+</header>
+<main>
+  <div class="help">
+    <section><h2>How to use it</h2><ol><li>Close the game or emulator.</li><li>Open your save here, or drop it on the page.</li><li>Change what you like, then download it.</li><li>Put the download in place of the old file, with the same name.</li><li>Start the game normally. A save state would bring back the old save.</li></ol></section>
+    <section><h2>Where saves are</h2><ul><li>Legends in Dolphin: <code>%APPDATA%\Dolphin Emulator\GC\USA\Card A</code>. The name starts with <code>8P-GEAE</code>.</li><li>Dreamcast in Flycast: the <code>data</code> folder. The name has <code>vmu_save</code> in it.</li><li>The Dreamcast file is a whole 128 KB VMU. Everything else on it is kept.</li></ul></section>
+    <section><h2>Good to know</h2><ul>
+      <li>Your save stays on your computer. The page has no server and sends nothing.</li>
+      <li>Only USA versions work.</li>
+      <li>Keep a copy of the old save until you have checked the new one in the game.</li>
+    </ul></section>
+  </div>
+  <div class="editor">
+    <div class="bar">
+      <h2>Skies save editor</h2>
+      <select id="slot" aria-label="Save"></select>
+      <span class="status" id="status" role="status"></span>
+      <label class="button" for="file">Open another</label>
+      <button id="reset" type="button" disabled>Undo all</button>
+      <button id="download" class="primary" type="button" disabled>Download save</button>
+    </div>
+    <div class="work">
+      <nav id="tabs" aria-label="Parts of the save"></nav>
+      <div><p class="note"><strong id="filename"></strong><br><span id="note"></span></p><div id="panel"></div></div>
+    </div>
+  </div>
+</main>
+<footer>A fan project, not connected to Sega. For Pokemon Colosseum and XD, use <a href="https://orbitingspartan.github.io/orresave/">Orre save editor</a>. <a href="https://github.com/OrbitingSpartan/skiessave">Source code</a></footer>
+</body>
+</html>

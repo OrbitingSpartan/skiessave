@@ -1,0 +1,15 @@
+:root {
+  color-scheme: light dark;
+  /* Two colors. Every other shade is one of them mixed with black or white. */
+  --main: #0f4f96; --accent: #ffc933;
+  /* Two fonts: headings, and everything else. */
+  --display: "Trebuchet MS", system-ui, sans-serif; --body: "Segoe UI", system-ui, sans-serif;
+  --deep: color-mix(in srgb, var(--main) 35%, #000);
+  --page: light-dark(#fff, var(--deep));
+  --panel: light-dark(color-mix(in srgb, var(--main) 8%, #fff), color-mix(in srgb, var(--main) 60%, #000));
+  --field: light-dark(#fff, var(--deep));
+  --ink: light-dark(var(--deep), #fff);
+  --soft: light-dark(color-mix(in srgb, var(--main) 75%, #000), color-mix(in srgb, var(--main) 25%, #fff));
+  --line: light-dark(color-mix(in srgb, var(--main) 30%, #fff), color-mix(in srgb, var(--main) 70%, #fff));
+  --link: light-dark(var(--main), var(--accent));
+}

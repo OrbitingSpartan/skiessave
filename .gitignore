@@ -1,0 +1,5 @@
+# Saves are personal, so they never go in the repository
+*.gci
+*.bin
+*.sav
+*.raw
