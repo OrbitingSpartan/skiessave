@@ -1,6 +1,7 @@
 // Skies of Arcadia (Dreamcast VMU image) and Skies of Arcadia Legends (GameCube .gci), USA versions.
 // Both store the same 0x3200-byte block: little-endian on Dreamcast, big-endian on GameCube.
 import { ITEMS } from './names.js';
+import { SKY, SKY_SPOTS, TOWNS } from './places.js';
 import { SaveError, number, choice, shown } from './editor.js';
 
 const BLOCK = 0x3200, CHECKSUM = 0x31FC;
@@ -12,15 +13,19 @@ const POCKETS = [ // title, offset, slots
   ['Key items', 0x864, 80], ['Ship cannons', 0xA1C, 40], ['Ship accessories', 0xABC, 40], ['Ship items', 0x9A4, 30],
 ];
 const GEAR = [['Weapon', 0x10, 0], ['Armour', 0x12, 1], ['Accessory', 0x14, 2]]; // label, offset, pocket
+const SKY_MAP = 99; // area number; its letter is the part of the story
 
 const text = (bytes, at, length) => String.fromCharCode(...bytes.subarray(at, at + length)).split('\0')[0].trim();
 const view = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
 class Save {
-  note = 'Raising a level does not raise the stats, so change those too. Characters who have not joined yet may be reset when they do.';
+  note = 'Raising a level does not raise the stats, so change those too. Characters who have not joined yet may be reset when they do. Moving to another place can skip or break story events.';
 
   constructor(file, bytes, start, little, game, title) {
     Object.assign(this, { file, start, little, title, lists: ITEMS[game], view: view(bytes) });
+    this.location = bytes.subarray(start + 0x16B0, start + 0x1720); // area, position on foot, position on the sky map
+    this.home = this.location.slice();
+    this.place = '';
   }
   u8(o) { return this.view.getInt8(this.start + o); }
   i16(o) { return this.view.getInt16(this.start + o, this.little); }
@@ -28,6 +33,26 @@ class Save {
   set8(o, v) { this.view.setInt8(this.start + o, v); }
   set16(o, v) { this.view.setInt16(this.start + o, v, this.little); }
   set32(o, v) { this.view.setInt32(this.start + o, v, this.little); }
+
+  // From the sky, only what this part of the story can reach. On foot the story part is not known.
+  places() {
+    const old = view(this.home), all = TOWNS.map(([id]) => id);
+    const [spots, towns] = old.getInt32(0, this.little) === SKY_MAP ? SKY[String.fromCharCode(this.home[4])] ?? [[], []] : [[], all];
+    return [['', 'Where you saved'], ...spots.map(i => [i, `Sky, beside ${SKY_SPOTS[i][0]}`]), ...TOWNS.filter(([id]) => towns.includes(id))];
+  }
+
+  move(place) {
+    this.location.set(this.home);
+    this.place = place;
+    if (typeof place === 'number') {
+      const [, x, y, z, heading] = SKY_SPOTS[place];
+      [x, y, z].forEach((v, i) => this.view.setFloat32(this.start + 0x1704 + 4 * i, v, this.little));
+      [0, Math.trunc(heading * 65536 / 360), 0].forEach((v, i) => this.set32(0x1710 + 4 * i, v)); // a full turn is 65536
+    } else if (place) {
+      this.set32(0x16B0, parseInt(place, 10));
+      this.set8(0x16B4, place.charCodeAt(3));
+    }
+  }
 
   // Current HP or MP may not pass the maximum, and lowering the maximum lowers the current value.
   gauge(name, now, hi) {
@@ -72,7 +97,7 @@ class Save {
     const general = { title: 'General', groups: [{ title: 'Progress', fields: [
       number('Gold', () => this.i32(0x35C), v => this.set32(0x35C, v), 0, 99999999),
       number('Swashbuckler rating', () => this.i16(0x358), v => this.set16(0x358, v), 0, 255),
-    ] }] };
+    ] }, { title: 'Location', fields: [choice('Start from', () => this.place, v => this.move(v), this.places())] }] };
     return [general, ...CHARACTERS.map((name, n) => {
       const c = 0x10 + n * 0x5C, joined = this.party().includes(n);
       const half = (label, o) => number(label, () => this.i16(o), v => this.set16(o, v), 0, 999);
